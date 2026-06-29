@@ -1,30 +1,34 @@
+// Domínios do exame AWS Certified Cloud Practitioner (CLF-C02). O template do
+// ENEM chamava isso de "área/disciplina"; mantivemos os nomes internos
+// (Discipline / AREAS / perArea) para reduzir churn — semanticamente é "domínio".
 export type Discipline =
-  | "linguagens"
-  | "ciencias-humanas"
-  | "ciencias-natureza"
-  | "matematica";
+  | "cloud-concepts"
+  | "security-compliance"
+  | "cloud-technology"
+  | "billing-pricing";
 
-export type Language = "ingles" | "espanhol";
-
-export type Letter = "A" | "B" | "C" | "D" | "E";
+// Até 6 alternativas (multi-resposta pode ter 5–6 opções).
+export type Letter = "A" | "B" | "C" | "D" | "E" | "F";
 
 export interface Alternative {
   letter: Letter;
-  text: string | null;
-  file: string | null;
+  text: string;
 }
 
 export interface Question {
   id: string;
-  year: number;
-  index: number;
   discipline: Discipline;
-  language: Language | null;
+  /** Tópico/serviço específico, ex.: "Amazon S3", "Modelo de responsabilidade compartilhada". */
+  topic: string;
   context: string;
-  files: string[];
   alternativesIntroduction: string;
-  correctAlternative: Letter;
   alternatives: Alternative[];
+  /** Gabarito. 1 letra = single-answer; 2+ = multi-resposta ("escolha DUAS/TRÊS"). */
+  correct: Letter[];
+  /** Explicação do gabarito, mostrada na revisão. */
+  explanation: string;
+  /** Imagens de apoio (raras). */
+  files?: string[];
 }
 
 /** Questão dentro de um simulado, com numeração sequencial própria. */
@@ -34,9 +38,8 @@ export interface SimuladoQuestion extends Question {
 
 export interface SimuladoConfig {
   counts: Record<Discipline, number>;
-  language: Language;
   timerEnabled: boolean;
-  /** Filtro do modo avançado: tópicos selecionados por área (ausente/vazio = todos). */
+  /** Filtro do modo avançado: tópicos selecionados por domínio (ausente/vazio = todos). */
   topics?: Partial<Record<Discipline, string[]>>;
 }
 
@@ -47,7 +50,8 @@ export interface Simulado {
   createdAt: string;
   config: SimuladoConfig;
   questions: SimuladoQuestion[];
-  answers: Record<number, Letter>;
+  /** Resposta(s) marcada(s) por questão (number → letras). Vazio/ausente = em branco. */
+  answers: Record<number, Letter[]>;
   flagged: number[];
   /** Níveis de dica usados por questão (number → 0 a 3). */
   hints: Record<number, number>;
@@ -95,7 +99,7 @@ export interface SimuladoResult {
   perArea: AreaResult[];
   recommendations: Recommendation[];
   questions: SimuladoQuestion[];
-  answers: Record<number, Letter>;
+  answers: Record<number, Letter[]>;
   hints: Record<number, number>;
   studied: number[];
 }

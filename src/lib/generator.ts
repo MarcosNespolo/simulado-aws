@@ -13,8 +13,8 @@ function shuffle<T>(items: T[]): T[] {
 
 /**
  * Monta um simulado sorteando questões da pool, respeitando a quantidade
- * pedida por área e o idioma escolhido para língua estrangeira. As áreas
- * seguem a ordem da prova real; a numeração é sequencial.
+ * pedida por domínio. Os domínios seguem a ordem oficial (1 → 4); a numeração
+ * é sequencial.
  */
 export function generateSimulado(config: SimuladoConfig, pool: Question[]): SimuladoQuestion[] {
   const result: SimuladoQuestion[] = [];
@@ -24,9 +24,7 @@ export function generateSimulado(config: SimuladoConfig, pool: Question[]): Simu
     const count = config.counts[area] ?? 0;
     if (count <= 0) continue;
 
-    let candidates = pool.filter(
-      (q) => q.discipline === area && (q.language === null || q.language === config.language)
-    );
+    let candidates = pool.filter((q) => q.discipline === area);
 
     const selectedTopics = config.topics?.[area];
     if (selectedTopics && selectedTopics.length > 0) {

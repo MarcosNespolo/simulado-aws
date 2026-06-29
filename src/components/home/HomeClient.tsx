@@ -9,11 +9,10 @@ import {
   Check,
   ChevronDown,
   History,
-  Languages,
   ListFilter,
   Loader2,
   Minus,
-  PenLine,
+  BookOpen,
   Play,
   Plus,
   Settings2,
@@ -23,7 +22,6 @@ import {
 import type {
   Discipline,
   HistoryEntry,
-  Language,
   Simulado,
   SimuladoConfig,
   SimuladoQuestion,
@@ -36,21 +34,30 @@ export interface TopicCount {
   count: number;
 }
 
-const PRESETS = [20, 40, 90, 180];
+const PRESETS = [10, 20, 40];
 
 const DEFAULT_COUNTS: Record<Discipline, number> = {
-  linguagens: 5,
-  "ciencias-humanas": 5,
-  "ciencias-natureza": 5,
-  matematica: 5,
+  "cloud-concepts": 5,
+  "security-compliance": 5,
+  "cloud-technology": 5,
+  "billing-pricing": 5,
 };
 
 const NO_TOPICS: Record<Discipline, string[]> = {
-  linguagens: [],
-  "ciencias-humanas": [],
-  "ciencias-natureza": [],
-  matematica: [],
+  "cloud-concepts": [],
+  "security-compliance": [],
+  "cloud-technology": [],
+  "billing-pricing": [],
 };
+
+function allEnabled(): Record<Discipline, boolean> {
+  return {
+    "cloud-concepts": true,
+    "security-compliance": true,
+    "cloud-technology": true,
+    "billing-pricing": true,
+  };
+}
 
 function makeId(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
@@ -86,11 +93,9 @@ function formatDate(iso: string): string {
 }
 
 export default function HomeClient({
-  years,
   totalQuestions,
   topicCounts,
 }: {
-  years: number[];
   totalQuestions: number;
   topicCounts: Record<Discipline, TopicCount[]>;
 }) {
@@ -99,26 +104,20 @@ export default function HomeClient({
   const [current, setCurrent] = useState<Simulado | null>(null);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
 
-  const [enabled, setEnabled] = useState<Record<Discipline, boolean>>({
-    linguagens: true,
-    "ciencias-humanas": true,
-    "ciencias-natureza": true,
-    matematica: true,
-  });
+  const [enabled, setEnabled] = useState<Record<Discipline, boolean>>(allEnabled());
   const [counts, setCounts] = useState<Record<Discipline, number>>(DEFAULT_COUNTS);
-  const [language, setLanguage] = useState<Language>("ingles");
   const [timerEnabled, setTimerEnabled] = useState(true);
   const [topics, setTopics] = useState<Record<Discipline, string[]>>(NO_TOPICS);
   const [topicsOpen, setTopicsOpen] = useState<Record<Discipline, boolean>>({
-    linguagens: false,
-    "ciencias-humanas": false,
-    "ciencias-natureza": false,
-    matematica: false,
+    "cloud-concepts": false,
+    "security-compliance": false,
+    "cloud-technology": false,
+    "billing-pricing": false,
   });
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  /** Máximo de questões da área respeitando o filtro de conteúdo. */
+  /** Máximo de questões do domínio respeitando o filtro de conteúdo. */
   function maxFor(area: Discipline): number {
     const all = topicCounts[area];
     const selected = topics[area];
@@ -136,8 +135,6 @@ export default function HomeClient({
         : [...prev[area], topic];
       const next = { ...prev, [area]: list };
 
-      // Reaproveita o cálculo de maxFor com a seleção nova para não deixar
-      // o stepper acima do disponível.
       const all = topicCounts[area];
       const available =
         list.length === 0
@@ -232,7 +229,6 @@ export default function HomeClient({
     }
     void generate({
       counts: effective,
-      language,
       timerEnabled,
       ...(Object.keys(selectedTopics).length > 0 ? { topics: selectedTopics } : {}),
     });
@@ -241,12 +237,7 @@ export default function HomeClient({
   function applyPreset(presetTotal: number) {
     const areas = activeAreas.length > 0 ? activeAreas : AREA_ORDER;
     if (activeAreas.length === 0) {
-      setEnabled({
-        linguagens: true,
-        "ciencias-humanas": true,
-        "ciencias-natureza": true,
-        matematica: true,
-      });
+      setEnabled(allEnabled());
     }
     const distributed = distribute(presetTotal, areas);
     for (const area of areas) {
@@ -326,20 +317,20 @@ export default function HomeClient({
         </section>
       )}
 
-      {/* Guia da redação */}
+      {/* Guia do exame */}
       <section className="mb-6">
         <Link
-          href="/redacao"
+          href="/guia"
           className="group flex items-center gap-4 rounded-2xl border border-zinc-200 bg-surface p-5 transition hover:border-indigo-300"
         >
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-400">
-            <PenLine className="h-5 w-5" aria-hidden />
+            <BookOpen className="h-5 w-5" aria-hidden />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block font-semibold text-zinc-900">Guia da Redação</span>
+            <span className="block font-semibold text-zinc-900">Guia do exame</span>
             <span className="mt-0.5 block text-sm text-zinc-600">
-              Como a banca corrige, temas das últimas edições, quiz de regras,
-              temas de treino com redações-modelo e correção por IA.
+              Os 4 domínios e seus pesos, o modelo de responsabilidade
+              compartilhada, planos de suporte, modelos de precificação e dicas de prova.
             </span>
           </span>
           <ArrowRight
@@ -358,10 +349,9 @@ export default function HomeClient({
               Monte seu simulado
             </h1>
             <p className="mt-1 max-w-3xl text-sm text-zinc-600">
-              {totalQuestions} questões oficiais do ENEM ({years[0]}–
-              {years[years.length - 1]}), sorteadas na hora. Responda no ritmo
-              da prova e receba um diagnóstico do que estudar. Grátis, sem
-              cadastro.
+              {totalQuestions} questões do AWS Certified Cloud Practitioner
+              (CLF-C02), sorteadas na hora. Responda no ritmo da prova e receba
+              um diagnóstico do que estudar. Grátis, sem cadastro.
             </p>
           </div>
 
@@ -389,10 +379,10 @@ export default function HomeClient({
                 </div>
               </div>
 
-              {/* Áreas */}
+              {/* Domínios */}
               <div>
                 <h3 className="mb-2 text-sm font-medium text-zinc-700">
-                  Áreas de conhecimento
+                  Domínios do exame
                 </h3>
                 <div className="space-y-2">
                   {AREA_ORDER.map((area) => {
@@ -441,6 +431,7 @@ export default function HomeClient({
                           >
                             <span className="sm:hidden">{style.short}</span>
                             <span className="hidden sm:inline">{style.label}</span>
+                            <span className="ml-1 text-xs font-normal text-zinc-400">{style.weight}%</span>
                           </span>
                         </button>
                         <div
@@ -474,7 +465,7 @@ export default function HomeClient({
                         </div>
 
                         {/* Modo avançado: filtro por conteúdo */}
-                        {isOn && (
+                        {isOn && areaTopics.length > 0 && (
                           <div className="border-t border-zinc-100 px-3 py-2">
                             <button
                               type="button"
@@ -486,8 +477,8 @@ export default function HomeClient({
                             >
                               <ListFilter className="h-3.5 w-3.5" aria-hidden />
                               {isFiltered
-                                ? `${selectedTopics.length} de ${areaTopics.length} conteúdos · máx. ${cap} questões`
-                                : "Todos os conteúdos"}
+                                ? `${selectedTopics.length} de ${areaTopics.length} tópicos · máx. ${cap} questões`
+                                : "Todos os tópicos"}
                               <ChevronDown
                                 className={cx("h-3.5 w-3.5 transition-transform", open && "rotate-180")}
                                 aria-hidden
@@ -539,43 +530,9 @@ export default function HomeClient({
                   })}
                 </div>
                 <p className="mt-2 text-xs text-zinc-500">
-                  Até {MAX_PER_AREA} questões por área, como na prova real.
+                  Até {MAX_PER_AREA} questões por domínio.
                 </p>
               </div>
-
-              {/* Idioma */}
-              {enabled.linguagens && (
-                <div className="animate-fade-in">
-                  <h3 className="mb-2 flex items-center gap-1.5 text-sm font-medium text-zinc-700">
-                    <Languages className="h-4 w-4 text-zinc-400" aria-hidden />
-                    Língua estrangeira
-                  </h3>
-                  <div className="inline-flex rounded-lg border border-zinc-200 bg-zinc-50 p-0.5" role="radiogroup" aria-label="Língua estrangeira">
-                    {(
-                      [
-                        ["ingles", "Inglês"],
-                        ["espanhol", "Espanhol"],
-                      ] as [Language, string][]
-                    ).map(([value, label]) => (
-                      <button
-                        key={value}
-                        type="button"
-                        role="radio"
-                        aria-checked={language === value}
-                        onClick={() => setLanguage(value)}
-                        className={cx(
-                          "h-8 rounded-md px-4 text-sm font-medium transition",
-                          language === value
-                            ? "bg-surface text-zinc-900 shadow-sm"
-                            : "text-zinc-500 hover:text-zinc-700"
-                        )}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
 
               {/* Cronômetro */}
               <div className="flex items-center justify-between rounded-xl border border-zinc-200 p-3">
@@ -584,7 +541,7 @@ export default function HomeClient({
                   <div>
                     <p className="text-sm font-medium text-zinc-900">Cronômetro da prova</p>
                     <p className="text-xs text-zinc-500">
-                      3 minutos por questão · encerra sozinho ao zerar
+                      No ritmo da prova (~90 min para 65 questões) · encerra sozinho ao zerar
                     </p>
                   </div>
                 </div>
@@ -627,7 +584,7 @@ export default function HomeClient({
                           <span className="text-xs text-zinc-400">
                             {" "}
                             · {topics[area].length}{" "}
-                            {topics[area].length === 1 ? "conteúdo" : "conteúdos"}
+                            {topics[area].length === 1 ? "tópico" : "tópicos"}
                           </span>
                         )}
                       </span>
@@ -635,7 +592,7 @@ export default function HomeClient({
                     </li>
                   ))}
                   {activeAreas.length === 0 && (
-                    <li className="text-zinc-400">Nenhuma área selecionada</li>
+                    <li className="text-zinc-400">Nenhum domínio selecionado</li>
                   )}
                 </ul>
                 <div className="mt-3 border-t border-zinc-200 pt-3 text-sm text-zinc-600">

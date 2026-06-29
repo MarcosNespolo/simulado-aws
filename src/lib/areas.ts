@@ -1,16 +1,18 @@
 import type { Discipline } from "./types";
 
-/** Ordem das áreas seguindo a aplicação real da prova (dia 1 → dia 2). */
+/** Ordem dos domínios do CLF-C02 (Domínio 1 → 4). */
 export const AREA_ORDER: Discipline[] = [
-  "linguagens",
-  "ciencias-humanas",
-  "ciencias-natureza",
-  "matematica",
+  "cloud-concepts",
+  "security-compliance",
+  "cloud-technology",
+  "billing-pricing",
 ];
 
 export interface AreaStyle {
   label: string;
   short: string;
+  /** Peso do domínio na prova oficial (%). */
+  weight: number;
   /** Classes Tailwind estáticas (necessário para o JIT detectar). */
   dot: string;
   bar: string;
@@ -21,39 +23,10 @@ export interface AreaStyle {
 }
 
 export const AREAS: Record<Discipline, AreaStyle> = {
-  linguagens: {
-    label: "Linguagens, Códigos e suas Tecnologias",
-    short: "Linguagens",
-    dot: "bg-rose-500",
-    bar: "bg-rose-500",
-    chipBg: "bg-rose-100",
-    chipText: "text-rose-700",
-    softBg: "bg-rose-50",
-    border: "border-rose-200",
-  },
-  "ciencias-humanas": {
-    label: "Ciências Humanas e suas Tecnologias",
-    short: "Humanas",
-    dot: "bg-amber-500",
-    bar: "bg-amber-500",
-    chipBg: "bg-amber-100",
-    chipText: "text-amber-700",
-    softBg: "bg-amber-50",
-    border: "border-amber-200",
-  },
-  "ciencias-natureza": {
-    label: "Ciências da Natureza e suas Tecnologias",
-    short: "Natureza",
-    dot: "bg-emerald-500",
-    bar: "bg-emerald-500",
-    chipBg: "bg-emerald-100",
-    chipText: "text-emerald-700",
-    softBg: "bg-emerald-50",
-    border: "border-emerald-200",
-  },
-  matematica: {
-    label: "Matemática e suas Tecnologias",
-    short: "Matemática",
+  "cloud-concepts": {
+    label: "Cloud Concepts",
+    short: "Conceitos",
+    weight: 24,
     dot: "bg-sky-500",
     bar: "bg-sky-500",
     chipBg: "bg-sky-100",
@@ -61,10 +34,48 @@ export const AREAS: Record<Discipline, AreaStyle> = {
     softBg: "bg-sky-50",
     border: "border-sky-200",
   },
+  "security-compliance": {
+    label: "Security and Compliance",
+    short: "Segurança",
+    weight: 30,
+    dot: "bg-rose-500",
+    bar: "bg-rose-500",
+    chipBg: "bg-rose-100",
+    chipText: "text-rose-700",
+    softBg: "bg-rose-50",
+    border: "border-rose-200",
+  },
+  "cloud-technology": {
+    label: "Cloud Technology and Services",
+    short: "Tecnologia",
+    weight: 34,
+    dot: "bg-emerald-500",
+    bar: "bg-emerald-500",
+    chipBg: "bg-emerald-100",
+    chipText: "text-emerald-700",
+    softBg: "bg-emerald-50",
+    border: "border-emerald-200",
+  },
+  "billing-pricing": {
+    label: "Billing, Pricing, and Support",
+    short: "Custos e Suporte",
+    weight: 12,
+    dot: "bg-amber-500",
+    bar: "bg-amber-500",
+    chipBg: "bg-amber-100",
+    chipText: "text-amber-700",
+    softBg: "bg-amber-50",
+    border: "border-amber-200",
+  },
 };
 
-export const MAX_PER_AREA = 45;
-export const SECONDS_PER_QUESTION = 180; // ~3 min por questão, ritmo da prova real
+/** Tamanho da prova oficial e tempo. */
+export const OFFICIAL_QUESTION_COUNT = 65;
+export const OFFICIAL_MINUTES = 90;
+
+export const MAX_PER_AREA = 30;
+// ~90 min / 65 questões ≈ 83 s por questão (ritmo da prova real).
+export const SECONDS_PER_QUESTION = 83;
 
 export function formatDuration(totalSeconds: number): string {
   const s = Math.max(0, Math.round(totalSeconds));

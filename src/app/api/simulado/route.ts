@@ -3,9 +3,7 @@ import { POOL } from "@/lib/pool";
 import { generateSimulado } from "@/lib/generator";
 import { AREA_ORDER, MAX_PER_AREA } from "@/lib/areas";
 import { listTopics } from "@/lib/topics";
-import type { Discipline, Language, SimuladoConfig } from "@/lib/types";
-
-const LANGUAGES: Language[] = ["ingles", "espanhol"];
+import type { Discipline, SimuladoConfig } from "@/lib/types";
 
 function parseTopics(raw: unknown): SimuladoConfig["topics"] | null {
   if (raw === undefined || raw === null) return undefined;
@@ -26,7 +24,7 @@ function parseTopics(raw: unknown): SimuladoConfig["topics"] | null {
 
 function parseConfig(body: unknown): SimuladoConfig | null {
   if (typeof body !== "object" || body === null) return null;
-  const { counts, language, timerEnabled, topics } = body as Record<string, unknown>;
+  const { counts, timerEnabled, topics } = body as Record<string, unknown>;
 
   if (typeof counts !== "object" || counts === null) return null;
   const parsedCounts = {} as Record<Discipline, number>;
@@ -41,7 +39,6 @@ function parseConfig(body: unknown): SimuladoConfig | null {
   }
   if (total < 1 || total > MAX_PER_AREA * AREA_ORDER.length) return null;
 
-  if (!LANGUAGES.includes(language as Language)) return null;
   if (typeof timerEnabled !== "boolean") return null;
 
   const parsedTopics = parseTopics(topics);
@@ -49,7 +46,6 @@ function parseConfig(body: unknown): SimuladoConfig | null {
 
   return {
     counts: parsedCounts,
-    language: language as Language,
     timerEnabled,
     ...(parsedTopics && Object.keys(parsedTopics).length > 0 ? { topics: parsedTopics } : {}),
   };
@@ -66,7 +62,7 @@ export async function POST(request: Request) {
   const config = parseConfig(body);
   if (!config) {
     return NextResponse.json(
-      { error: "Configuração inválida: confira quantidades por área (0 a 45), idioma e cronômetro." },
+      { error: "Configuração inválida: confira a quantidade por domínio e o cronômetro." },
       { status: 400 }
     );
   }

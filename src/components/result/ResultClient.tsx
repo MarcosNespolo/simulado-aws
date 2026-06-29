@@ -19,6 +19,7 @@ import {
 import type { Letter, Simulado, SimuladoQuestion, SimuladoResult } from "@/lib/types";
 import { AREAS, SECONDS_PER_QUESTION, formatDuration } from "@/lib/areas";
 import { loadLastResult, saveCurrent } from "@/lib/storage";
+import { isAnswered, isCorrect } from "@/lib/answer";
 import { Markdown } from "@/components/Markdown";
 
 function cx(...classes: (string | false | undefined)[]): string {
@@ -32,10 +33,10 @@ function makeId(): string {
 
 type QuestionStatus = "correct" | "wrong" | "blank";
 
-function statusOf(q: SimuladoQuestion, answers: Record<number, Letter>): QuestionStatus {
+function statusOf(q: SimuladoQuestion, answers: Record<number, Letter[]>): QuestionStatus {
   const answer = answers[q.number];
-  if (!answer) return "blank";
-  return answer === q.correctAlternative ? "correct" : "wrong";
+  if (!isAnswered(answer)) return "blank";
+  return isCorrect(answer, q.correct) ? "correct" : "wrong";
 }
 
 /* ------------------------------------------------------------------ */
@@ -91,7 +92,7 @@ function ReviewItem({
   studiedHere,
 }: {
   question: SimuladoQuestion;
-  answer: Letter | undefined;
+  answer: Letter[] | undefined;
   status: QuestionStatus;
   hintsUsed: number;
   studiedHere: boolean;
@@ -118,7 +119,7 @@ function ReviewItem({
         </span>
         <span className={cx("h-2 w-2 shrink-0 rounded-full", style.dot)} aria-hidden />
         <span className="min-w-0 flex-1 truncate text-sm text-zinc-600">
-          {style.short} · ENEM {question.year}
+          {style.short} · {question.topic}
         </span>
         {studiedHere && (
           <span
@@ -163,14 +164,14 @@ function ReviewItem({
           )}
           <div className="mt-3 space-y-2">
             {question.alternatives.map((alt) => {
-              const isCorrect = alt.letter === question.correctAlternative;
-              const isChosen = answer === alt.letter;
+              const isRight = question.correct.includes(alt.letter);
+              const isChosen = answer?.includes(alt.letter) ?? false;
               return (
                 <div
                   key={alt.letter}
                   className={cx(
                     "flex items-center gap-3 rounded-xl border p-3",
-                    isCorrect
+                    isRight
                       ? "border-emerald-400 bg-emerald-50/70"
                       : isChosen
                         ? "border-red-300 bg-red-50/70"
@@ -179,8 +180,9 @@ function ReviewItem({
                 >
                   <span
                     className={cx(
-                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-bold",
-                      isCorrect
+                      "flex h-7 w-7 shrink-0 items-center justify-center border text-xs font-bold",
+                      question.correct.length > 1 ? "rounded-md" : "rounded-full",
+                      isRight
                         ? "border-emerald-500 bg-emerald-500 text-white"
                         : isChosen
                           ? "border-red-400 bg-red-400 text-white"
@@ -189,27 +191,15 @@ function ReviewItem({
                   >
                     {alt.letter}
                   </span>
-                  {alt.text !== null && alt.text !== "" ? (
-                    <span className="min-w-0 flex-1 text-sm leading-relaxed text-zinc-700">
-                      {alt.text}
-                    </span>
-                  ) : alt.file ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={alt.file}
-                      alt={`Alternativa ${alt.letter}`}
-                      loading="lazy"
-                      className="max-h-20 rounded-md bg-[#fff] object-contain p-1"
-                    />
-                  ) : (
-                    <span className="flex-1" />
-                  )}
-                  {isCorrect && (
+                  <span className="min-w-0 flex-1 text-sm leading-relaxed text-zinc-700">
+                    {alt.text}
+                  </span>
+                  {isRight && (
                     <span className="shrink-0 text-xs font-semibold text-emerald-400">
                       Gabarito
                     </span>
                   )}
-                  {isChosen && !isCorrect && (
+                  {isChosen && !isRight && (
                     <span className="shrink-0 text-xs font-semibold text-red-500">
                       Sua resposta
                     </span>
@@ -218,6 +208,16 @@ function ReviewItem({
               );
             })}
           </div>
+          {question.explanation && (
+            <div className="mt-4 rounded-xl bg-zinc-50 p-4">
+              <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                Explicação
+              </h4>
+              <Markdown math className="hint-content mt-1.5 text-zinc-700">
+                {question.explanation}
+              </Markdown>
+            </div>
+          )}
         </div>
       )}
     </li>
@@ -370,7 +370,7 @@ export default function ResultClient() {
           {/* Por área */}
           <div className="mt-7 border-t border-zinc-100 pt-6">
             <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">
-              Desempenho por área
+              Desempenho por domínio
             </h2>
             <div className="space-y-3">
               {result.perArea.map((area) => {

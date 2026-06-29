@@ -1,6 +1,7 @@
 import type { AreaResult, HistoryEntry, Simulado, SimuladoResult } from "./types";
 import { AREA_ORDER } from "./areas";
 import { buildRecommendations } from "./topics";
+import { isAnswered, isCorrect } from "./answer";
 
 export function computeResult(simulado: Simulado, timedOut: boolean): SimuladoResult {
   const perArea: AreaResult[] = [];
@@ -13,8 +14,8 @@ export function computeResult(simulado: Simulado, timedOut: boolean): SimuladoRe
     let blank = 0;
     for (const q of questions) {
       const answer = simulado.answers[q.number];
-      if (!answer) blank += 1;
-      else if (answer === q.correctAlternative) correct += 1;
+      if (!isAnswered(answer)) blank += 1;
+      else if (isCorrect(answer, q.correct)) correct += 1;
     }
     perArea.push({
       discipline: area,

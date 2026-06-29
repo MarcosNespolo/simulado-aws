@@ -37,10 +37,13 @@ export function eliminatedFor(question: SimuladoQuestion, level: number): Letter
   if (level < 2) return [];
   const wrong = question.alternatives
     .map((a) => a.letter)
-    .filter((letter) => letter !== question.correctAlternative);
+    .filter((letter) => !question.correct.includes(letter));
+  if (wrong.length === 0) return [];
   const start = hashString(question.id) % wrong.length;
   const rotated = [...wrong.slice(start), ...wrong.slice(0, start)];
-  return rotated.slice(0, level === 2 ? 2 : 3);
+  // Elimina no máximo metade das erradas por nível, sem zerar as opções.
+  const take = level === 2 ? Math.min(2, wrong.length - 1) : Math.min(3, wrong.length - 1);
+  return rotated.slice(0, Math.max(0, take));
 }
 
 function listLetters(letters: Letter[]): string {
@@ -82,7 +85,7 @@ function truncate(text: string, max: number): string {
  */
 function trechoChave(question: SimuladoQuestion): string | null {
   const correta = question.alternatives.find(
-    (a) => a.letter === question.correctAlternative
+    (a) => a.letter === question.correct[0]
   );
   if (!correta?.text) return null;
 

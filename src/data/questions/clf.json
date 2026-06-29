@@ -1,0 +1,132 @@
+[
+  {
+    "id": "clf-cc-001",
+    "discipline": "cloud-concepts",
+    "topic": "Modelo de responsabilidade compartilhada",
+    "context": "No modelo de responsabilidade compartilhada da AWS, as responsabilidades de segurança são divididas entre a AWS e o cliente.",
+    "alternativesIntroduction": "Qual das tarefas a seguir é responsabilidade do CLIENTE?",
+    "alternatives": [
+      { "letter": "A", "text": "Manter a segurança física dos data centers." },
+      { "letter": "B", "text": "Aplicar patches no sistema operacional de uma instância Amazon EC2." },
+      { "letter": "C", "text": "Gerenciar o hardware da infraestrutura global." },
+      { "letter": "D", "text": "Substituir discos com defeito nos servidores da AWS." }
+    ],
+    "correct": ["B"],
+    "explanation": "A AWS é responsável pela segurança DA nuvem (hardware e infraestrutura física). O cliente é responsável pela segurança NA nuvem — incluindo aplicar patches no sistema operacional de instâncias EC2, configurar o IAM e proteger seus dados.",
+    "files": []
+  },
+  {
+    "id": "clf-cc-002",
+    "discipline": "cloud-concepts",
+    "topic": "Benefícios da nuvem",
+    "context": "Uma startup quer evitar grandes investimentos iniciais em servidores e pagar apenas pelo que usar.",
+    "alternativesIntroduction": "Qual vantagem da computação em nuvem essa empresa está priorizando?",
+    "alternatives": [
+      { "letter": "A", "text": "Trocar despesa de capital (CapEx) por despesa variável (OpEx)." },
+      { "letter": "B", "text": "Eliminar a necessidade de qualquer segurança." },
+      { "letter": "C", "text": "Garantir que os preços nunca mudem." },
+      { "letter": "D", "text": "Remover a necessidade de conexão com a internet." }
+    ],
+    "correct": ["A"],
+    "explanation": "Um dos principais benefícios da nuvem é trocar despesa de capital (comprar e manter servidores) por despesa variável: você paga apenas pelo que consome (OpEx).",
+    "files": []
+  },
+  {
+    "id": "clf-sec-001",
+    "discipline": "security-compliance",
+    "topic": "IAM",
+    "context": "Uma equipe precisa conceder a um grupo de desenvolvedores acesso somente leitura ao Amazon S3.",
+    "alternativesIntroduction": "Qual é a forma recomendada de fazer isso no AWS IAM?",
+    "alternatives": [
+      { "letter": "A", "text": "Compartilhar as credenciais do usuário root com a equipe." },
+      { "letter": "B", "text": "Anexar uma policy de leitura a um grupo do IAM e adicionar os usuários ao grupo." },
+      { "letter": "C", "text": "Criar uma chave de acesso e colá-la no código-fonte da aplicação." },
+      { "letter": "D", "text": "Desativar o IAM e liberar acesso público ao bucket." }
+    ],
+    "correct": ["B"],
+    "explanation": "A prática recomendada é conceder o menor privilégio necessário anexando uma política (policy) a um grupo do IAM e adicionando os usuários a esse grupo. Nunca use o usuário root no dia a dia nem exponha chaves de acesso no código.",
+    "files": []
+  },
+  {
+    "id": "clf-sec-002",
+    "discipline": "security-compliance",
+    "topic": "Serviços de proteção",
+    "context": "Um arquiteto quer proteger uma aplicação web contra ataques de DDoS e contra explorações comuns na camada de aplicação (camada 7).",
+    "alternativesIntroduction": "Quais DOIS serviços ajudam diretamente nisso? (Selecione DUAS)",
+    "alternatives": [
+      { "letter": "A", "text": "AWS Shield" },
+      { "letter": "B", "text": "AWS WAF" },
+      { "letter": "C", "text": "Amazon S3" },
+      { "letter": "D", "text": "AWS Cost Explorer" },
+      { "letter": "E", "text": "Amazon Route 53" }
+    ],
+    "correct": ["A", "B"],
+    "explanation": "O AWS Shield protege contra ataques DDoS e o AWS WAF (Web Application Firewall) filtra explorações comuns na camada 7 (como SQL injection e XSS). S3 é armazenamento, Cost Explorer é análise de custos e Route 53 é DNS.",
+    "files": []
+  },
+  {
+    "id": "clf-tech-001",
+    "discipline": "cloud-technology",
+    "topic": "Computação",
+    "context": "Uma empresa quer executar funções de back-end sem provisionar nem gerenciar servidores, pagando apenas pelo tempo de execução.",
+    "alternativesIntroduction": "Qual serviço de computação atende melhor a esse requisito serverless?",
+    "alternatives": [
+      { "letter": "A", "text": "Amazon EC2" },
+      { "letter": "B", "text": "AWS Lambda" },
+      { "letter": "C", "text": "Amazon EBS" },
+      { "letter": "D", "text": "Amazon VPC" }
+    ],
+    "correct": ["B"],
+    "explanation": "O AWS Lambda é o serviço de computação serverless: você roda código sem gerenciar servidores e paga pelo tempo de execução. O EC2 exige gerenciar instâncias; o EBS é armazenamento em bloco; a VPC é rede.",
+    "files": []
+  },
+  {
+    "id": "clf-tech-002",
+    "discipline": "cloud-technology",
+    "topic": "Armazenamento",
+    "context": "Você precisa armazenar uma quantidade praticamente ilimitada de objetos (imagens e backups) com alta durabilidade, acessíveis pela internet.",
+    "alternativesIntroduction": "Qual serviço de armazenamento é o mais adequado?",
+    "alternatives": [
+      { "letter": "A", "text": "Amazon S3" },
+      { "letter": "B", "text": "Amazon EBS" },
+      { "letter": "C", "text": "Instance Store" },
+      { "letter": "D", "text": "Amazon RDS" }
+    ],
+    "correct": ["A"],
+    "explanation": "O Amazon S3 é armazenamento de objetos altamente durável e praticamente ilimitado, ideal para imagens, backups e arquivos. O EBS é volume em bloco para uma instância EC2; o RDS é banco de dados relacional.",
+    "files": []
+  },
+  {
+    "id": "clf-bill-001",
+    "discipline": "billing-pricing",
+    "topic": "Planos de suporte da AWS",
+    "context": "Uma empresa em produção precisa de um Technical Account Manager (TAM) dedicado e do menor tempo de resposta para casos críticos.",
+    "alternativesIntroduction": "Qual plano de suporte da AWS atende a esses requisitos?",
+    "alternatives": [
+      { "letter": "A", "text": "Basic" },
+      { "letter": "B", "text": "Developer" },
+      { "letter": "C", "text": "Business" },
+      { "letter": "D", "text": "Enterprise" }
+    ],
+    "correct": ["D"],
+    "explanation": "Apenas o plano Enterprise inclui um Technical Account Manager (TAM) dedicado e os menores tempos de resposta para casos críticos. O Basic é gratuito e limitado; Developer e Business não incluem TAM dedicado.",
+    "files": []
+  },
+  {
+    "id": "clf-bill-002",
+    "discipline": "billing-pricing",
+    "topic": "Modelos de precificação do EC2",
+    "context": "Uma carga de trabalho é tolerante a interrupções e outra tem uso estável previsto por 1 a 3 anos. As duas precisam reduzir custos no Amazon EC2.",
+    "alternativesIntroduction": "Quais DUAS opções de compra ajudam a economizar nesses casos? (Selecione DUAS)",
+    "alternatives": [
+      { "letter": "A", "text": "Spot Instances" },
+      { "letter": "B", "text": "Reserved Instances ou Savings Plans" },
+      { "letter": "C", "text": "On-Demand (sob demanda)" },
+      { "letter": "D", "text": "Contratar o plano de suporte Enterprise" },
+      { "letter": "E", "text": "Aumentar o tamanho do bucket do Amazon S3" }
+    ],
+    "correct": ["A", "B"],
+    "explanation": "As Spot Instances oferecem grande desconto para cargas tolerantes a interrupção. As Reserved Instances/Savings Plans dão desconto em troca de um compromisso de 1 a 3 anos, ideal para uso estável. On-Demand é o mais caro por hora; suporte e S3 não são modelos de compra de EC2.",
+    "files": []
+  }
+]

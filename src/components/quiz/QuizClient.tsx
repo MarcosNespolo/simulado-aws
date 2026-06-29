@@ -24,11 +24,12 @@ import { clearCurrent, loadCurrent, pushHistory, saveCurrent, saveLastResult } f
 import { computeResult, toHistoryEntry } from "@/lib/scoring";
 import { tagQuestion } from "@/lib/topics";
 import { hintsFor, MAX_HINTS } from "@/lib/hints";
+import { isAnswered, isMulti } from "@/lib/answer";
 import { CONTEUDOS, promptAprofundar } from "@/data/conteudos";
 import { Markdown } from "@/components/Markdown";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
-const LETTERS: Letter[] = ["A", "B", "C", "D", "E"];
+const LETTERS: Letter[] = ["A", "B", "C", "D", "E", "F"];
 
 function cx(...classes: (string | false | undefined)[]): string {
   return classes.filter((c) => typeof c === "string" && c !== "").join(" ");
@@ -50,7 +51,7 @@ const QuestionView = memo(function QuestionView({
   onHint,
 }: {
   question: SimuladoQuestion;
-  answer: Letter | undefined;
+  answer: Letter[] | undefined;
   flagged: boolean;
   hintLevel: number;
   studied: boolean;
@@ -60,7 +61,8 @@ const QuestionView = memo(function QuestionView({
   onHint: () => void;
 }) {
   const style = AREAS[question.discipline];
-  const extraFiles = question.files.filter((f) => !question.context.includes(f));
+  const multi = isMulti(question.correct);
+  const extraFiles = (question.files ?? []).filter((f) => !question.context.includes(f));
   const revealedHints = hintsFor(question, hintLevel);
 
   return (
@@ -70,9 +72,6 @@ const QuestionView = memo(function QuestionView({
     >
       <div className="mb-5 flex items-start justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-md bg-zinc-100 px-2 py-1 text-xs font-semibold text-zinc-600">
-            ENEM {question.year}
-          </span>
           <span
             className={cx(
               "rounded-md px-2 py-1 text-xs font-semibold",
@@ -80,11 +79,11 @@ const QuestionView = memo(function QuestionView({
               style.chipText
             )}
           >
-            {style.short}
+            {style.label}
           </span>
-          {question.language && (
+          {multi && (
             <span className="rounded-md bg-violet-100 px-2 py-1 text-xs font-semibold text-violet-700">
-              {question.language === "ingles" ? "Inglês" : "Espanhol"}
+              Múltipla escolha
             </span>
           )}
         </div>
@@ -131,15 +130,20 @@ const QuestionView = memo(function QuestionView({
           {question.alternativesIntroduction}
         </p>
       )}
+      {multi && (
+        <p className="mt-1 text-sm font-medium text-violet-600">
+          Selecione {question.correct.length} alternativas.
+        </p>
+      )}
 
-      <div role="radiogroup" aria-label="Alternativas" className="mt-4 space-y-2.5">
+      <div role={multi ? "group" : "radiogroup"} aria-label="Alternativas" className="mt-4 space-y-2.5">
         {question.alternatives.map((alt) => {
-          const selected = answer === alt.letter;
+          const selected = answer?.includes(alt.letter) ?? false;
           return (
             <button
               key={alt.letter}
               type="button"
-              role="radio"
+              role={multi ? "checkbox" : "radio"}
               aria-checked={selected}
               onClick={() => onSelect(alt.letter)}
               className={cx(
@@ -151,7 +155,8 @@ const QuestionView = memo(function QuestionView({
             >
               <span
                 className={cx(
-                  "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-sm font-bold transition",
+                  "flex h-8 w-8 shrink-0 items-center justify-center border text-sm font-bold transition",
+                  multi ? "rounded-md" : "rounded-full",
                   selected
                     ? "border-indigo-600 bg-indigo-600 text-white"
                     : "border-zinc-300 bg-surface text-zinc-600"
@@ -159,19 +164,9 @@ const QuestionView = memo(function QuestionView({
               >
                 {alt.letter}
               </span>
-              {alt.text !== null && alt.text !== "" ? (
-                <span className="min-w-0 flex-1 leading-relaxed text-zinc-800">
-                  {alt.text}
-                </span>
-              ) : alt.file ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={alt.file}
-                  alt={`Alternativa ${alt.letter}`}
-                  loading="lazy"
-                  className="max-h-24 rounded-md bg-[#fff] object-contain p-1"
-                />
-              ) : null}
+              <span className="min-w-0 flex-1 leading-relaxed text-zinc-800">
+                {alt.text}
+              </span>
             </button>
           );
         })}
@@ -298,18 +293,18 @@ function QuestionMap({
                   {questions.map((q) => {
                     const index = q.number - 1;
                     const isCurrent = index === simulado.currentIndex;
-                    const isAnswered = simulado.answers[q.number] !== undefined;
+                    const answered = isAnswered(simulado.answers[q.number]);
                     const isFlagged = simulado.flagged.includes(q.number);
                     return (
                       <button
                         key={q.number}
                         type="button"
                         onClick={() => onJump(index)}
-                        aria-label={`Ir para a questão ${q.number}${isAnswered ? " (respondida)" : ""}${isFlagged ? " (marcada)" : ""}`}
+                        aria-label={`Ir para a questão ${q.number}${answered ? " (respondida)" : ""}${isFlagged ? " (marcada)" : ""}`}
                         aria-current={isCurrent ? "true" : undefined}
                         className={cx(
                           "relative flex h-10 items-center justify-center rounded-lg border text-sm font-semibold tabular-nums transition",
-                          isAnswered
+                          answered
                             ? "border-transparent bg-indigo-600 text-white hover:bg-indigo-500"
                             : "border-zinc-200 bg-surface text-zinc-600 hover:border-indigo-300 hover:bg-indigo-50",
                           isCurrent && "ring-2 ring-indigo-600 ring-offset-1 ring-offset-surface"
@@ -355,7 +350,7 @@ interface QuestionStudy {
   aula: { titulo: string; texto: string }[];
   exemplo: { enunciado: string; passos: string[]; resposta: string };
   pontosChave: string[];
-  comoCaiNoEnem: string;
+  comoCaiNaProva: string;
 }
 
 function StudySheet({
@@ -523,10 +518,10 @@ function StudySheet({
               </div>
               <div className="rounded-xl bg-indigo-50/60 p-4">
                 <h3 className="text-xs font-semibold uppercase tracking-wide text-indigo-400">
-                  Como cai no ENEM
+                  Como cai na prova
                 </h3>
                 <Markdown math className="hint-content mt-1.5 text-zinc-600">
-                  {conteudo.comoCaiNoEnem}
+                  {conteudo.comoCaiNaProva}
                 </Markdown>
               </div>
             </>
@@ -703,9 +698,22 @@ export default function QuizClient() {
       const s = simuladoRef.current;
       if (!s) return;
       const question = s.questions[s.currentIndex];
+      // Ignora letras que não existem nesta questão (ex.: atalho E/F numa questão de 4).
+      if (!question.alternatives.some((a) => a.letter === letter)) return;
+
+      const current = s.answers[question.number] ?? [];
+      let next: Letter[];
+      if (isMulti(question.correct)) {
+        next = current.includes(letter)
+          ? current.filter((l) => l !== letter)
+          : [...current, letter];
+      } else {
+        next = current.includes(letter) ? [] : [letter];
+      }
+
       const answers = { ...s.answers };
-      if (answers[question.number] === letter) delete answers[question.number];
-      else answers[question.number] = letter;
+      if (next.length === 0) delete answers[question.number];
+      else answers[question.number] = next;
       update({ answers });
     },
     [update]
@@ -773,7 +781,7 @@ export default function QuizClient() {
 
       if (key >= "a" && key <= "e") {
         select(LETTERS[key.charCodeAt(0) - 97]);
-      } else if (key >= "1" && key <= "5") {
+      } else if (key >= "1" && key <= "6") {
         select(LETTERS[Number(key) - 1]);
       } else if (e.key === "ArrowLeft") {
         goTo(s.currentIndex - 1);
@@ -920,7 +928,7 @@ export default function QuizClient() {
           onHint={requestHint}
         />
         <p className="mt-4 hidden text-center text-xs text-zinc-400 lg:block">
-          Atalhos: A–E respondem · ← → navegam · F marca · D dica · E estuda · M mapa
+          Atalhos: A–F respondem · ← → navegam · F marca · D dica · E estuda · M mapa
         </p>
       </main>
 
