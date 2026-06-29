@@ -1,4 +1,4 @@
-# Simulado AWS Cloud Practitioner (CLF-C02)
+# Cloud Practice
 
 Simulados gratuitos para o **AWS Certified Cloud Practitioner (CLF-C02)**, sem login e sem cadastro. Monte a prova do seu jeito, responda no ritmo do exame e receba um diagnóstico do que estudar.
 

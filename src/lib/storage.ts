@@ -4,9 +4,9 @@ import type { HistoryEntry, Simulado, SimuladoResult } from "./types";
  * Persistência local (sem login): o simulado em andamento, o último resultado
  * completo (para a revisão) e um histórico enxuto dos resultados anteriores.
  */
-const KEY_CURRENT = "simulado-aws:current";
-const KEY_LAST_RESULT = "simulado-aws:last-result";
-const KEY_HISTORY = "simulado-aws:history";
+const KEY_CURRENT = "cloudpractice:current";
+const KEY_LAST_RESULT = "cloudpractice:last-result";
+const KEY_HISTORY = "cloudpractice:history";
 
 const HISTORY_LIMIT = 20;
 

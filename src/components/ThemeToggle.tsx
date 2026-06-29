@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 
-const THEME_KEY = "simulado-aws:theme";
+const THEME_KEY = "cloudpractice:theme";
 
 /**
  * Alterna entre o tema claro (padrão) e o escuro. A classe "dark" no <html>

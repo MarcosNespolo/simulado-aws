@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Simulado AWS Cloud Practitioner (CLF-C02): pratique para a prova",
-    template: "%s · Simulado AWS CLF-C02",
+    default: "Cloud Practice: simulado para o AWS Cloud Practitioner (CLF-C02)",
+    template: "%s · Cloud Practice",
   },
   description:
     "Monte simulados gratuitos para o AWS Certified Cloud Practitioner (CLF-C02). Escolha os domínios e a quantidade de questões, responda no ritmo da prova e descubra o que estudar.",
@@ -42,7 +42,7 @@ export default function RootLayout({
           // Tema claro é o padrão; aplica a classe "dark" antes do primeiro
           // paint só se o aluno tiver escolhido o modo escuro (evita flash).
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem("simulado-aws:theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}`,
+            __html: `try{if(localStorage.getItem("cloudpractice:theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}`,
           }}
         />
         {children}

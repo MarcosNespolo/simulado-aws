@@ -16,7 +16,7 @@ export function SiteHeader({ active }: { active: "simulado" | "guia" }) {
             <GraduationCap className="h-5 w-5" aria-hidden />
           </span>
           <span className="font-semibold tracking-tight max-[400px]:hidden">
-            Simulado AWS
+            Cloud Practice
           </span>
         </Link>
         <nav className="ml-auto flex items-center gap-1" aria-label="Seções do site">
