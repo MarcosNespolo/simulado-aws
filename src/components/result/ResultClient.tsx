@@ -17,7 +17,7 @@ import {
   X,
 } from "lucide-react";
 import type { Letter, Simulado, SimuladoQuestion, SimuladoResult } from "@/lib/types";
-import { AREAS, SECONDS_PER_QUESTION, formatDuration } from "@/lib/areas";
+import { AREAS, PASS_PCT, PASS_SCORE, SECONDS_PER_QUESTION, formatDuration } from "@/lib/areas";
 import { loadLastResult, saveCurrent } from "@/lib/storage";
 import { isAnswered, isCorrect } from "@/lib/answer";
 import { Markdown } from "@/components/Markdown";
@@ -273,6 +273,8 @@ export default function ResultClient() {
   }
 
   const pct = Math.round((result.correct / result.total) * 100);
+  const passed = pct >= PASS_PCT;
+  const estScore = Math.round(100 + (pct / 100) * 900);
 
   async function retrySameConfig() {
     if (retrying || !result) return;
@@ -336,13 +338,29 @@ export default function ResultClient() {
           <div className="flex flex-col items-center gap-6 sm:flex-row sm:gap-10">
             <ScoreRing pct={pct} />
             <div className="w-full flex-1 text-center sm:text-left">
-              <h1 className="text-2xl font-bold tracking-tight text-zinc-900">
-                {pct >= 70 ? "Mandou bem!" : pct >= 50 ? "Bom treino!" : "Continue treinando!"}
+              <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                <span
+                  className={cx(
+                    "rounded-md px-2.5 py-1 text-sm font-bold",
+                    passed ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-600"
+                  )}
+                >
+                  {passed ? "Aprovado" : "Reprovado"}
+                </span>
+                <span className="text-sm text-zinc-500">
+                  nota estimada ≈ {estScore}/1000 · corte {PASS_SCORE}
+                </span>
+              </div>
+              <h1 className="mt-2 text-2xl font-bold tracking-tight text-zinc-900">
+                {passed ? "Mandou bem!" : "Continue treinando!"}
               </h1>
               <p className="mt-1 text-zinc-600">
                 Você acertou <strong>{result.correct}</strong> de{" "}
                 <strong>{result.total}</strong> questões
                 {result.timedOut ? " (o tempo esgotou)" : ""}.
+              </p>
+              <p className="mt-1 text-xs text-zinc-400">
+                Estimativa pelo percentual de acertos; a nota oficial é escalonada (100–1000).
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
                 <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-sm font-medium text-emerald-700">

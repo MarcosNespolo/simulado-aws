@@ -1,21 +1,18 @@
 /**
- * Gera 3 dicas progressivas por questão usando a API da Anthropic e salva em
- * src/data/question-hints.json (usado por src/lib/hints.ts no lugar das dicas
- * heurísticas).
+ * Gera 3 dicas progressivas por questão do CLF-C02 usando a API da Anthropic e
+ * salva em src/data/question-hints.json (usado por src/lib/hints.ts no lugar
+ * das dicas heurísticas). As dicas levam o aluno até a resposta sem citar letras.
  *
- * As 3 dicas formam uma RESOLUÇÃO guiada (passo a passo até a resposta), em
- * Markdown + LaTeX. O site renderiza LaTeX via KaTeX (ver src/components/Markdown.tsx).
+ * Lê todas as questões de src/data/questions/*.json (schema AWS: discipline =
+ * domínio, topic, correct = array, alternatives [{letter,text}]).
  *
  * Uso:
  *   ANTHROPIC_API_KEY=sk-... node scripts/generate-hints.mjs           # todas
- *   ANTHROPIC_API_KEY=sk-... node scripts/generate-hints.mjs 2023      # um ano
  *   ANTHROPIC_API_KEY=sk-... node scripts/generate-hints.mjs --limit 50
  *   HINTS_MODEL=claude-haiku-4-5 ANTHROPIC_API_KEY=sk-... node scripts/generate-hints.mjs
  *
  * - Retoma de onde parou (pula ids já presentes no JSON) e salva a cada lote.
- * - Modelo padrão: claude-sonnet-4-6 (cálculos de matemática mais confiáveis).
- *   Override via HINTS_MODEL. Custo estimado p/ ~850 questões: ~US$ 9 no sonnet,
- *   ~US$ 3 no haiku.
+ * - Modelo padrão: claude-sonnet-4-6 (override via HINTS_MODEL).
  */
 
 import fs from "node:fs/promises";
@@ -28,26 +25,19 @@ const OUT_FILE = path.join(process.cwd(), "src", "data", "question-hints.json");
 const SAVE_EVERY = 20;
 const DELAY_MS = 300;
 
-const SYSTEM = String.raw`Você é um professor paciente. Para cada questão do ENEM (enunciado, alternativas e gabarito), crie uma RESOLUÇÃO guiada dividida em EXATAMENTE 3 dicas progressivas. Juntas, as 3 dicas formam o passo a passo que leva o aluno até a resposta correta, como um professor resolvendo no quadro.
-
-Quem vai ler são alunos do ensino médio. Escreva de forma MUITO clara, simples e direta.
+const SYSTEM = String.raw`Você é um instrutor experiente preparando alunos para o exame AWS Certified Cloud Practitioner (CLF-C02). Para cada questão (cenário, alternativas e gabarito), crie EXATAMENTE 3 dicas progressivas que, juntas, levam o aluno até a resposta correta, como um instrutor raciocinando em voz alta. Em português claro e direto.
 
 As 3 dicas, nesta ordem:
-1) POR ONDE COMEÇAR: explique com suas palavras o que a questão pede e qual é a ideia, fórmula ou raciocínio para começar. Em matemática, mostre a fórmula ou a relação principal. Em interpretação/humanas, diga exatamente o que procurar no texto.
-2) MONTANDO A SOLUÇÃO: dê o próximo passo concreto. Em matemática, identifique os valores e monte a conta (substitua na fórmula). Em interpretação, cite o trecho-chave e explique o que ele mostra.
-3) CHEGANDO NA RESPOSTA: termine o cálculo ou o raciocínio até o resultado final, de um jeito que o aluno consiga identificar sozinho a alternativa correta. Pode reescrever com outras palavras o conteúdo da resposta certa.
+1) POR ONDE COMEÇAR: reformule com suas palavras o que a questão realmente pede e diga qual conceito ou serviço da AWS está em jogo.
+2) ELIMINANDO E COMPARANDO: aponte a distinção decisiva que separa a resposta certa das erradas (ex.: serverless vs gerenciar servidor; armazenamento de objeto vs de bloco; responsabilidade da AWS vs do cliente; On-Demand vs Reserved vs Spot).
+3) CHEGANDO NA RESPOSTA: conclua o raciocínio de modo que o aluno identifique sozinho a alternativa correta. Pode reescrever com outras palavras o conteúdo da resposta certa.
 
 REGRAS:
-- RESOLVA a questão de verdade, com os números e o raciocínio reais. NÃO dê conselhos genéricos como "releia o enunciado", "preste atenção" ou "elimine alternativas".
-- NUNCA mencione letras de alternativas (A, B, C, D ou E).
-- Cada dica tem de 1 a 4 frases. Em matemática, inclua as contas.
+- Use os fatos reais da AWS e seja específico (cite o serviço/conceito certo). NÃO dê conselhos genéricos como "leia com atenção" ou "elimine alternativas".
+- NUNCA mencione letras de alternativas (A, B, C...). Se for de múltipla resposta, oriente para as DUAS (ou TRÊS) ideias corretas.
+- Cada dica tem de 1 a 3 frases.
 
-FORMATAÇÃO (o site renderiza Markdown + LaTeX):
-- Escreva as expressões matemáticas em LaTeX. Use $...$ para fórmulas no meio da frase e $$...$$ (em uma linha só, separada) para fórmulas em destaque.
-  Exemplo: $$x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$$
-- Use \frac{}{} para fração, ^{} para potência, \sqrt{} para raiz, \times para multiplicação, \% para porcentagem.
-- Para dinheiro, escreva o cifrão SEMPRE escapado como R\$ (com a barra invertida). Exemplo: R\$ 2.000,00. Nunca escreva R$ sem a barra, porque quebra a renderização.
-- Pode usar **negrito** para destacar o resultado final.
+FORMATAÇÃO: Markdown simples. Pode usar **negrito** para destacar o termo-chave. (LaTeX entre $...$ é suportado, mas raramente necessário.)
 
 Responda EXATAMENTE neste formato, sem mais nada antes ou depois:
 ===DICA1===
@@ -60,19 +50,20 @@ Responda EXATAMENTE neste formato, sem mais nada antes ou depois:
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function buildPrompt(q) {
-  const alternativas = q.alternatives
-    .map((a) => `${a.letter}) ${a.text ?? "[imagem]"}`)
-    .join("\n");
-  return `QUESTÃO (ENEM ${q.year}, ${q.discipline}):
+  const alternativas = q.alternatives.map((a) => `${a.letter}) ${a.text}`).join("\n");
+  const correct = Array.isArray(q.correct) ? q.correct : [];
+  const multi = correct.length > 1;
+  const comando = q.alternativesIntroduction || "(sem comando separado)";
+  return `QUESTÃO (CLF-C02 · domínio: ${q.discipline} · tópico: ${q.topic}):
 
 ${q.context}
 
-COMANDO: ${q.alternativesIntroduction || "(sem comando separado)"}
+COMANDO: ${comando}${multi ? ` [MÚLTIPLA RESPOSTA: selecione ${correct.length}]` : ""}
 
 ALTERNATIVAS:
 ${alternativas}
 
-GABARITO: ${q.correctAlternative}
+GABARITO: ${correct.join(", ")}
 
 Gere as 3 dicas progressivas no formato pedido.`;
 }

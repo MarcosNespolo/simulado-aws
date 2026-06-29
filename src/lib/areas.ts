@@ -77,6 +77,34 @@ export const MAX_PER_AREA = 30;
 // ~90 min / 65 questões ≈ 83 s por questão (ritmo da prova real).
 export const SECONDS_PER_QUESTION = 83;
 
+/** Nota oficial vai de 100 a 1000; o corte de aprovação é 700. */
+export const PASS_SCORE = 700;
+export const PASS_PCT = 70;
+
+/**
+ * Distribuição "oficial": 65 questões repartidas pelos pesos dos domínios,
+ * corrigindo o arredondamento para somar exatamente OFFICIAL_QUESTION_COUNT.
+ */
+export function officialCounts(): Record<Discipline, number> {
+  const counts = {} as Record<Discipline, number>;
+  let assigned = 0;
+  for (const d of AREA_ORDER) {
+    counts[d] = Math.round((AREAS[d].weight / 100) * OFFICIAL_QUESTION_COUNT);
+    assigned += counts[d];
+  }
+  let diff = OFFICIAL_QUESTION_COUNT - assigned;
+  const byWeightDesc = [...AREA_ORDER].sort((a, b) => AREAS[b].weight - AREAS[a].weight);
+  let i = 0;
+  while (diff !== 0) {
+    const d = byWeightDesc[i % byWeightDesc.length];
+    const delta = diff > 0 ? 1 : -1;
+    counts[d] += delta;
+    diff -= delta;
+    i++;
+  }
+  return counts;
+}
+
 export function formatDuration(totalSeconds: number): string {
   const s = Math.max(0, Math.round(totalSeconds));
   const h = Math.floor(s / 3600);

@@ -26,7 +26,16 @@ import type {
   SimuladoConfig,
   SimuladoQuestion,
 } from "@/lib/types";
-import { AREA_ORDER, AREAS, MAX_PER_AREA, SECONDS_PER_QUESTION, formatDuration } from "@/lib/areas";
+import {
+  AREA_ORDER,
+  AREAS,
+  MAX_PER_AREA,
+  OFFICIAL_MINUTES,
+  OFFICIAL_QUESTION_COUNT,
+  SECONDS_PER_QUESTION,
+  formatDuration,
+  officialCounts,
+} from "@/lib/areas";
 import { clearCurrent, clearHistory, loadCurrent, loadHistory, saveCurrent } from "@/lib/storage";
 
 export interface TopicCount {
@@ -217,6 +226,10 @@ export default function HomeClient({
     }
   }
 
+  function generateOfficial() {
+    void generate({ counts: officialCounts(), timerEnabled: true });
+  }
+
   function generateCustom() {
     const effective = { ...counts };
     const selectedTopics: Partial<Record<Discipline, string[]>> = {};
@@ -357,9 +370,34 @@ export default function HomeClient({
 
           <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[1fr_280px]">
             <div className="space-y-6">
+              {/* Simulado oficial */}
+              <button
+                type="button"
+                onClick={generateOfficial}
+                disabled={generating}
+                className="group flex w-full items-center gap-3 rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 text-left transition hover:border-indigo-400 disabled:opacity-50"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white">
+                  <Play className="h-5 w-5" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-zinc-900">
+                    Simulado oficial
+                  </span>
+                  <span className="block text-xs text-zinc-600">
+                    {OFFICIAL_QUESTION_COUNT} questões nos pesos reais dos domínios ·{" "}
+                    {OFFICIAL_MINUTES} min cronometrados
+                  </span>
+                </span>
+                <ArrowRight
+                  className="h-5 w-5 shrink-0 text-indigo-400 transition group-hover:translate-x-0.5"
+                  aria-hidden
+                />
+              </button>
+
               {/* Presets */}
               <div>
-                <h3 className="mb-2 text-sm font-medium text-zinc-700">Tamanho do simulado</h3>
+                <h3 className="mb-2 text-sm font-medium text-zinc-700">Ou monte do seu jeito</h3>
                 <div className="flex flex-wrap gap-2">
                   {PRESETS.map((preset) => (
                     <button

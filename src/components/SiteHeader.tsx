@@ -6,7 +6,7 @@ function cx(...classes: (string | false | undefined)[]): string {
   return classes.filter((c) => typeof c === "string" && c !== "").join(" ");
 }
 
-export function SiteHeader({ active }: { active: "simulado" | "redacao" }) {
+export function SiteHeader({ active }: { active: "simulado" | "guia" }) {
   const linkBase = "flex h-9 items-center rounded-lg px-3 text-sm font-medium transition";
   return (
     <header className="border-b border-zinc-200/80 bg-surface/70 backdrop-blur">
@@ -33,16 +33,16 @@ export function SiteHeader({ active }: { active: "simulado" | "redacao" }) {
             Simulado
           </Link>
           <Link
-            href="/redacao"
-            aria-current={active === "redacao" ? "page" : undefined}
+            href="/guia"
+            aria-current={active === "guia" ? "page" : undefined}
             className={cx(
               linkBase,
-              active === "redacao"
+              active === "guia"
                 ? "bg-indigo-50 text-indigo-700"
                 : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-700"
             )}
           >
-            Redação
+            Guia do exame
           </Link>
           <ThemeToggle />
         </nav>
