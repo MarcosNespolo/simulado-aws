@@ -1,0 +1,350 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/*
+ * Tema claro: é o PADRÃO do app. Os componentes usam classes light-first
+ * (bg-white, text-zinc-900...), então os tokens base já são a escala original
+ * do Tailwind. O modo escuro é opcional (classe "dark" no <html>, via toggle
+ * no cabeçalho; um script no layout aplica a preferência salva antes do paint).
+ */
+@theme {
+  --color-surface: #ffffff;
+
+  --color-zinc-50: #fafafa;
+  --color-zinc-100: #f4f4f5;
+  --color-zinc-200: #e4e4e7;
+  --color-zinc-300: #d4d4d8;
+  --color-zinc-400: #a1a1aa;
+  --color-zinc-500: #71717a;
+  --color-zinc-600: #52525b;
+  --color-zinc-700: #3f3f46;
+  --color-zinc-800: #27272a;
+  --color-zinc-900: #18181b;
+  --color-zinc-950: #09090b;
+
+  --color-indigo-50: #eef2ff;
+  --color-indigo-100: #e0e7ff;
+  --color-indigo-200: #c7d2fe;
+  --color-indigo-300: #a5b4fc;
+  --color-indigo-400: #6366f1;
+  --color-indigo-500: #6366f1;
+  --color-indigo-600: #4f46e5;
+  --color-indigo-700: #4338ca;
+
+  --color-rose-50: #fff1f2;
+  --color-rose-100: #ffe4e6;
+  --color-rose-200: #fecdd3;
+  --color-rose-300: #fda4af;
+  --color-rose-500: #f43f5e;
+  --color-rose-700: #be123c;
+
+  --color-amber-50: #fffbeb;
+  --color-amber-100: #fef3c7;
+  --color-amber-200: #fde68a;
+  --color-amber-300: #fcd34d;
+  --color-amber-400: #fbbf24;
+  --color-amber-500: #f59e0b;
+  --color-amber-600: #d97706;
+  --color-amber-700: #b45309;
+
+  --color-emerald-50: #ecfdf5;
+  --color-emerald-100: #d1fae5;
+  --color-emerald-200: #a7f3d0;
+  --color-emerald-300: #6ee7b7;
+  --color-emerald-400: #059669;
+  --color-emerald-500: #10b981;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
+  --color-emerald-800: #065f46;
+
+  --color-sky-50: #f0f9ff;
+  --color-sky-100: #e0f2fe;
+  --color-sky-200: #bae6fd;
+  --color-sky-500: #0ea5e9;
+  --color-sky-700: #0369a1;
+
+  --color-red-50: #fef2f2;
+  --color-red-100: #fee2e2;
+  --color-red-200: #fecaca;
+  --color-red-300: #fca5a5;
+  --color-red-400: #f87171;
+  --color-red-500: #ef4444;
+  --color-red-600: #dc2626;
+  --color-red-700: #b91c1c;
+
+  --color-violet-100: #ede9fe;
+  --color-violet-600: #7c3aed;
+  --color-violet-700: #6d28d9;
+}
+
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+
+/*
+ * Tema escuro (opcional, via toggle no cabeçalho). Redefine os tokens para o
+ * modo noturno: "surface" é a cor de cartões/painéis, a escala zinc fica
+ * invertida (50 = fundo da página, 900 = texto principal) e as cores de apoio
+ * ganham tons -50/-300 escuros (fundos/bordas) e -700/-800 claros (textos).
+ * Conforto de leitura: o fundo não é preto absoluto, o texto corrido nunca é
+ * branco puro, a escala neutra é levemente quente e os acentos dessaturados.
+ */
+html.dark {
+  color-scheme: dark;
+
+  --color-surface: #1b1a18;
+
+  --color-zinc-50: #100f0e;
+  --color-zinc-100: #242220;
+  --color-zinc-200: #32302c;
+  --color-zinc-300: #4a4742;
+  --color-zinc-400: #8a857d;
+  --color-zinc-500: #a19c94;
+  --color-zinc-600: #b8b3ab;
+  --color-zinc-700: #ccc8c1;
+  --color-zinc-800: #ddd9d3;
+  --color-zinc-900: #eae6e0;
+  --color-zinc-950: #f6f3ee;
+
+  --color-indigo-50: #1e1e30;
+  --color-indigo-100: #272745;
+  --color-indigo-200: #3a3a63;
+  --color-indigo-300: #4d4d89;
+  --color-indigo-400: #8a90d9;
+  --color-indigo-500: #6466cd;
+  --color-indigo-600: #5153c0;
+  --color-indigo-700: #a4aade;
+
+  --color-rose-50: #2a131a;
+  --color-rose-100: #3d1a26;
+  --color-rose-200: #532333;
+  --color-rose-300: #80304d;
+  --color-rose-500: #d65d72;
+  --color-rose-700: #dfa3ac;
+
+  --color-amber-50: #292008;
+  --color-amber-100: #382c0c;
+  --color-amber-200: #514012;
+  --color-amber-300: #80661d;
+  --color-amber-400: #d3a64a;
+  --color-amber-500: #cf9d3e;
+  --color-amber-600: #d6b160;
+  --color-amber-700: #dcc282;
+
+  --color-emerald-50: #0a241b;
+  --color-emerald-100: #0e3124;
+  --color-emerald-200: #154d39;
+  --color-emerald-300: #1d7252;
+  --color-emerald-400: #4fb48f;
+  --color-emerald-500: #379f7e;
+  --color-emerald-600: #0f8a66;
+  --color-emerald-700: #8ed0b5;
+  --color-emerald-800: #b3e0cc;
+
+  --color-sky-50: #0c2433;
+  --color-sky-100: #103145;
+  --color-sky-200: #184c68;
+  --color-sky-500: #4596c2;
+  --color-sky-700: #92c3dd;
+
+  --color-red-50: #2c1316;
+  --color-red-100: #3e1b1f;
+  --color-red-200: #54262b;
+  --color-red-300: #793339;
+  --color-red-400: #d96b6b;
+  --color-red-500: #d65c5c;
+  --color-red-600: #e08989;
+  --color-red-700: #e8a8a8;
+
+  --color-violet-100: #2a2040;
+  --color-violet-600: #6a58c9;
+  --color-violet-700: #bdb3e6;
+}
+
+/* Tailwind v4 deixou de aplicar pointer em botões; tudo clicável deve ter. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+body {
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+/* Conteúdo das questões (markdown vindo da prova) */
+.question-content {
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  color: var(--color-zinc-800);
+  overflow-wrap: break-word;
+}
+
+.question-content p {
+  margin-bottom: 0.65rem;
+}
+
+.question-content p:last-child {
+  margin-bottom: 0;
+}
+
+.question-content img {
+  display: block;
+  margin: 1rem auto;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--color-zinc-200);
+  border-radius: 0.75rem;
+  background: #fff;
+  padding: 0.5rem;
+}
+
+.question-content strong {
+  font-weight: 600;
+  color: var(--color-zinc-900);
+}
+
+.question-content blockquote {
+  border-left: 3px solid var(--color-zinc-300);
+  padding-left: 0.875rem;
+  margin: 0.75rem 0;
+  color: var(--color-zinc-600);
+}
+
+.question-content table {
+  width: 100%;
+  margin: 1rem 0;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.question-content th,
+.question-content td {
+  border: 1px solid var(--color-zinc-200);
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+}
+
+.question-content th {
+  background: var(--color-zinc-50);
+  font-weight: 600;
+}
+
+.question-content ul,
+.question-content ol {
+  margin: 0.5rem 0 0.75rem 1.25rem;
+  list-style: disc;
+}
+
+.question-content ol {
+  list-style: decimal;
+}
+
+.question-content a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-zinc-300);
+}
+
+/*
+ * Dicas (markdown + LaTeX). Resolução guiada num texto curto: precisa de
+ * respiro entre as frases/fórmulas e o KaTeX precisa herdar a cor do tema
+ * (senão fica preto fixo, sem seguir o modo noturno) e casar o tamanho com
+ * o texto ao redor (o padrão do KaTeX, 1.21em, destoa).
+ */
+.hint-content {
+  font-size: 0.9375rem;
+  line-height: 1.75;
+  overflow-wrap: break-word;
+}
+
+.hint-content > :first-child {
+  margin-top: 0;
+}
+
+.hint-content p {
+  margin: 0.6rem 0 0;
+}
+
+.hint-content strong {
+  font-weight: 600;
+  color: var(--color-zinc-900);
+}
+
+.hint-content .katex {
+  font-size: 1.05em;
+  color: inherit;
+}
+
+.hint-content .katex-display {
+  margin: 0.75rem 0;
+  padding: 0.1rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.hint-content .katex-display > .katex {
+  white-space: normal;
+}
+
+/* Entrada suave da questão ao navegar */
+@keyframes question-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-question-in {
+  animation: question-in 0.22s ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.18s ease-out;
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheet-up 0.22s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-question-in,
+  .animate-fade-in,
+  .animate-sheet-up {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
